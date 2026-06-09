@@ -1,0 +1,12 @@
+node_modules/
+vendor/
+dist/
+.env
+.env.local
+*.log
+.DS_Store
+.vscode/
+.idea/
+storage/logs/
+storage/framework/
+bootstrap/cache/
