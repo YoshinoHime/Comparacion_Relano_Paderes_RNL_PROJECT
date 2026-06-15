@@ -1,30 +1,27 @@
 import type { FC } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 interface BackButtonProps {
-  label: string;
-  path: string;
-  newClassName?: string;
+  label?: string;
+  path?: string;
   className?: string;
 }
 
 const BackButton: FC<BackButtonProps> = ({
-  label,
+  label = "← Back",
   path,
-  newClassName,
   className = "",
 }) => {
+  const navigate = useNavigate();
+
   return (
-    <Link
-      to={path}
-      className={
-        newClassName
-          ? newClassName
-          : `px-4 py-3 bg-white hover:bg-gray-100 text-gray-600 hover:text-gray-700 text-sm font-medium cursor-pointer rounded-lg shadow-lg ${className}`
-      }
+    <button
+      type="button"
+      onClick={() => (path ? navigate(path) : navigate(-1))}
+      className={`px-4 py-2 bg-coffee-cream hover:bg-coffee-latte/30 text-coffee-dark text-sm font-medium rounded-lg ${className}`}
     >
       {label}
-    </Link>
+    </button>
   );
 };
 

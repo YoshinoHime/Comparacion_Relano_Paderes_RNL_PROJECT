@@ -1,7 +1,7 @@
-import type { FC, ReactNode } from 'react';
-import { useAuth } from '../contexts/AuthContext';
-import Spinner from '../components/Spinner/Spinner';
-import { Navigate } from 'react-router-dom';
+import type { FC, ReactNode } from "react";
+import { useAuth } from "../context/AuthContext";
+import Spinner from "../components/Spinner/Spinner";
+import { Navigate } from "react-router-dom";
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -12,7 +12,7 @@ const ProtectedRoute: FC<ProtectedRouteProps> = ({ children }) => {
 
   if (loading) {
     return (
-      <div className="fixed inset-0 flex items-center justify-center bg-white z-50">
+      <div className="fixed inset-0 flex items-center justify-center bg-coffee-bg z-50">
         <Spinner size="lg" />
       </div>
     );

@@ -1,36 +1,39 @@
-import ToastMessage from "../../components/ToastMessage/ToastMessage";
-import { useModal } from "../../hooks/useModal";
-import { useRefresh } from "../../hooks/useRefresh";
-import { useToastMessage } from "../../hooks/useToastMessage";
-import AddUserFormModal from "./components/AddUserFormModal";
-import EditUserFormModal from "./components/EditUserFormModal";
-import UserList from "./components/UserList";
+import ToastMessage from "../../../components/Toast Message/ToastMessage";
+import { useModal } from "../../../Hooks/UseModal";
+import { useRefresh } from "../../../Hooks/UseRefresh";
+import { useToastMessage } from "../../../Hooks/UseToastMessage";
+import AddUserFormModal from "./AddUserFormModal";
+import EditUserFormModal from "./EditUserFormModal";
 import DeleteUserFormModal from "./DeleteUserFormModal";
+import UserList from "./UserList";
+
+import type { UserColumns } from "../../../Interface/UserInterface";
 
 const UserMainPage = () => {
   const {
-    isOpen: isAddUserFormModalOpen,
-    openModal: openAddUserFormModal,
-    closeModal: closeAddUserFormModal,
+    isOpen: isAddOpen,
+    openModal: openAdd,
+    closeModal: closeAdd,
   } = useModal(false);
 
   const {
-    isOpen: isEditUserFormModalOpen,
-    selectedItem: selectedUserForEdit, 
-    openModal: openEditUserFormModal,
-    closeModal: closeEditUserFormModal,
-  } = useModal(false);
+    isOpen: isEditOpen,
+    selectedItem: selectedUserForEdit,
+    openModal: openEdit,
+    closeModal: closeEdit,
+  } = useModal<UserColumns>(false);
 
   const {
-    isOpen: isDeleteUserFormModalOpen,
-    selectedItem: selectedUserForDelete, 
-    openModal: openDeleteUserFormModal,
-    closeModal: closeDeleteUserFormModal,
-  } = useModal(false);
+    isOpen: isDeleteOpen,
+    selectedItem: selectedUserForDelete,
+    openModal: openDelete,
+    closeModal: closeDelete,
+  } = useModal<UserColumns>(false);
 
   const {
     message: toastMessage,
-    isVisible: toastMessageIsVisible,
+    isFailed,
+    isVisible: toastVisible,
     showToastMessage,
     closeToastMessage,
   } = useToastMessage("", false, false);
@@ -41,40 +44,39 @@ const UserMainPage = () => {
     <>
       <ToastMessage
         message={toastMessage}
-        isVisible={toastMessageIsVisible}
+        isFailed={isFailed}
+        isVisible={toastVisible}
         onClose={closeToastMessage}
       />
-
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-coffee-dark">User Management</h1>
+      </div>
       <AddUserFormModal
         onUserAdded={showToastMessage}
-        refreshKey={handleRefresh} 
-        isOpen={isAddUserFormModalOpen}
-        onClose={closeAddUserFormModal}
+        refreshKey={handleRefresh}
+        isOpen={isAddOpen}
+        onClose={closeAdd}
       />
-
       <EditUserFormModal
         user={selectedUserForEdit}
         onUserUpdated={showToastMessage}
         refreshKey={handleRefresh}
-        isOpen={isEditUserFormModalOpen}
-        onClose={closeEditUserFormModal}
+        isOpen={isEditOpen}
+        onClose={closeEdit}
       />
-
       <DeleteUserFormModal
-        user={selectedUser}
+        user={selectedUserForDelete}
         onUserDeleted={showToastMessage}
         refreshKey={handleRefresh}
-        isOpen={isDeleteUserFormModalOpen}
-        onClose={closeDeleteUserFormModal}
+        isOpen={isDeleteOpen}
+        onClose={closeDelete}
       />
-
-       <UserList
-        onAddUser={openAddUserFormModal}
-        onEditUser={(user) => openEditUserFormModal(user)}
-        onDeleteUser={(user) => openDeleteUserFormModal(user)}
+      <UserList
+        onAddUser={openAdd}
+        onEditUser={(user) => openEdit(user)}
+        onDeleteUser={(user) => openDelete(user)}
         refreshKey={refresh}
       />
-
     </>
   );
 };

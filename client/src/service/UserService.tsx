@@ -2,42 +2,24 @@ import AxiosInstance from "./AxiosInstance";
 
 const UserService = {
   loadUsers: async () => {
-    try {
-      const response = await AxiosInstance.get("/user/loadUsers");
-      return response;
-    } catch (error) {
-      throw error;
-    }
+    const response = await AxiosInstance.get("/user/loadUsers");
+    return response;
   },
 
-  storeUser: async (data: any) => {
-    try {
-      const response = await AxiosInstance.post("/user/storeUser", data);
-      return response;
-    } catch (error) {
-      throw error;
-    }
+  storeUser: async (data: object) => {
+    const response = await AxiosInstance.post("/user/storeUser", data);
+    return response;
   },
 
-  updateUser: async (userId: string | number, data: any) => {
-    try {
-      
-      const response = await AxiosInstance.put(`/user/updateUser/${userId}`, data);
-      return response;
-    } catch (error) {
-      throw error;
-    }
+  updateUser: async (userId: string | number, data: object) => {
+    const response = await AxiosInstance.put(`/user/updateUser/${userId}`, data);
+    return response;
   },
 
-  
   destroyUser: async (userId: string | number) => {
-    try {
-      const response = await AxiosInstance.put(`/user/destroyUser/${userId}`);
-      return response;
-    } catch (error) {
-      throw error;
-    }
-  }
+    const response = await AxiosInstance.delete(`/user/destroyUser/${userId}`);
+    return response;
+  },
 };
 
 export default UserService;

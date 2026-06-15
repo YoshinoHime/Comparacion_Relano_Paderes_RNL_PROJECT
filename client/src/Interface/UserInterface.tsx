@@ -1,4 +1,4 @@
-import type { GenderColumns } from './GenderColumns'; 
+import type { PositionColumns } from "../Interface/PositionInterface";
 
 export interface UserColumns {
   user_id: number;
@@ -6,7 +6,7 @@ export interface UserColumns {
   middle_name?: string;
   last_name: string;
   suffix_name?: string;
-  gender: GenderColumns; 
+  position?: PositionColumns;
   birth_date: string;
   age: string | number;
   username: string;
@@ -16,15 +16,14 @@ export interface UserColumns {
   updated_at: string;
 }
 
-export interface UserFieldErrors 
-{
-  first_name?: string;
-  middle_name?: string;
-  last_name?: string;
-  suffix_name?: string;
-  gender?: string;
-  birth_date?: string;
-  username?: string;
-  password?: string;
-  password_confirmation?: string;
+export interface UserFieldErrors {
+  first_name?: string[];
+  middle_name?: string[];
+  last_name?: string[];
+  suffix_name?: string[];
+  position_id?: string[];
+  birth_date?: string[];
+  username?: string[];
+  password?: string[];
+  password_confirmation?: string[];
 }

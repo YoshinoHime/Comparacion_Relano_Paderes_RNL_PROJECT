@@ -1,42 +1,39 @@
 import { useState, type FC, type FormEvent } from "react";
-import SubmitButton from "../../../components/Button/SubmitButton";
-import FloatingLabelInput from "../../../components/Input/FloatingLabelInput";
-import type { LoginCredentialsErrorFields } from "../../../interfaces/AuthInterface";
-import { useAuth } from "../../../contexts/AuthContext";
+import SubmitButton from "../../components/Button/SubmitButton";
+import FloatingLabelInput from "../../components/input/FloatingLabelInput";
+import type { LoginCredentialsErrorFields } from "../../Interface/AuthInterface";
+import { useAuth } from "../../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 
 interface LoginFormProps {
-  message: (message: string, isFailed:boolean) => void;
+  message: (message: string, isFailed?: boolean) => void;
 }
 
-const LoginForm: FC<LoginFormProps> = ({ message }) => { // Fixed destructuring
+const LoginForm: FC<LoginFormProps> = ({ message }) => {
   const [isLoading, setIsLoading] = useState(false);
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<LoginCredentialsErrorFields>({});
 
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogin = async (e: FormEvent) => { 
-    try {
+  const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
-
     setIsLoading(true);
+    setErrors({});
 
+    try {
       await login(username, password);
-      navigate('/genders');
-    } catch (error: any) {
-      if (error.response && error.response.status === 401) {
-        set errors ({});
-        message(error.response.data.message, true);
-      } else if (error.response && error.response.status === 422) {
-        setErrors(error.response.data.errors);
+      navigate("/dashboard");
+    } catch (error: unknown) {
+      const err = error as { response?: { status?: number; data?: { message?: string; errors?: LoginCredentialsErrorFields } } };
+      if (err.response?.status === 401) {
+        message(err.response.data?.message ?? "Invalid credentials.", true);
+      } else if (err.response?.status === 422) {
+        setErrors(err.response.data?.errors ?? {});
       } else {
-        console.error(
-          "Unexpected server error occured during logging user in;",
-            error
-          );
+        message("An unexpected error occurred.", true);
       }
     } finally {
       setIsLoading(false);
@@ -52,9 +49,9 @@ const LoginForm: FC<LoginFormProps> = ({ message }) => { // Fixed destructuring
           name="username"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
+          errors={errors.username}
           required
           autoFocus
-          errors={errors.username}
         />
       </div>
       <div className="mb-4">
@@ -64,13 +61,13 @@ const LoginForm: FC<LoginFormProps> = ({ message }) => { // Fixed destructuring
           name="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          required
           errors={errors.password}
+          required
         />
       </div>
       <SubmitButton
         className="w-full"
-        label="Sign In"
+        title="Sign In"
         loading={isLoading}
         loadingLabel="Signing In..."
       />

@@ -24,6 +24,7 @@ interface TableCellProps {
     children: ReactNode;
     isHeader?: boolean;
     className?: string;
+    onClick?: () => void;
 }
 
 const Table: FC<TableProps> = ({children, className}) => {
@@ -43,9 +44,9 @@ const TableRow: FC<TableRowProps> = ({children, className}) => {
     return <tr className={className}>{children}</tr>;
 };
 
-const TableCell: FC<TableCellProps> = ({children, isHeader, className}) => {
+const TableCell: FC<TableCellProps> = ({children, isHeader, className, onClick}) => {
     const CellTag = isHeader ? 'th' : 'td';
-    return <CellTag className={className}>{children}</CellTag>;
+    return <CellTag className={className} onClick={onClick}>{children}</CellTag>;
 };
 
 export { Table, TableHeader, TableBody, TableRow, TableCell };

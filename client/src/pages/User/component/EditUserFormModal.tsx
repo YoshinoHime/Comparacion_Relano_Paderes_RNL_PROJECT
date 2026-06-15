@@ -1,222 +1,111 @@
 import { useEffect, useState, type FC, type FormEvent } from "react";
-import CloseButton from "../../../components/Button/CloseButton";
-import SubmitButton from "../../../components/Button/SubmitButton";
-import FloatingLabelInput from "../../../components/Input/FloatingLabelInput";
-import Modal from "../../../components/Modal";
-import FloatingLabelSelect from "../../../components/Select/FloatingLabelSelect";
-
-import { useEffect, useState, type FC, type FormEvent } from "react";
 import FloatingLabelInput from "../../../components/input/FloatingLabelInput";
-import Modal from "../../../components/Modal";
+import Modal from "../../../components/Modal/index";
 import FloatingLabelSelect from "../../../components/Select/FloatingLabelSelect";
 import SubmitButton from "../../../components/Button/SubmitButton";
 import CloseButton from "../../../components/Button/CloseButton";
-import GenderService from "../../../services/GenderService";
-import UserService from "../../../services/UserService";
+import PositionService from "../../../service/PositionService";
+import UserService from "../../../service/UserService";
+import type { UserColumns, UserFieldErrors } from "../../../Interface/UserInterface";
 
 interface EditUserFormModalProps {
-  onUserAdded: (message: string) => void;
+  user: UserColumns | null;
+  onUserUpdated: (message: string) => void;
   refreshKey: () => void;
   isOpen: boolean;
   onClose: () => void;
 }
 
-const EditUserFormModalProps: FC<EditUserFormModalProps> = ({
-  onUserAdded,
+const EditUserFormModal: FC<EditUserFormModalProps> = ({
+  user,
+  onUserUpdated,
   refreshKey,
   isOpen,
   onClose,
 }) => {
-  const [loadingGenders, setLoadingGenders] = useState(false);
-  const [genders, setGenders] = useState<GenderColumns[]>([]);
-
+  const [loading, setLoading] = useState(false);
+  const [positions, setPositions] = useState<{ position_id: number; position_name: string }[]>([]);
   const [firstName, setFirstName] = useState("");
   const [middleName, setMiddleName] = useState("");
   const [lastName, setLastName] = useState("");
   const [suffixName, setSuffixName] = useState("");
-  const [gender, setGender] = useState("");
+  const [positionId, setPositionId] = useState("");
   const [birthDate, setBirthDate] = useState("");
   const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [passwordConfirmation, setPasswordConfirmation] = useState("");
   const [errors, setErrors] = useState<UserFieldErrors>({});
-  
-  const handleLoadGenders = async () => {
-  try {
-    setLoadingGenders(true);
-    
- 
-    const res = await GenderService.loadGenders();
-
-    
-    if (res.status === 200) {
-      setGenders(res.data.genders);
-    } else {
-      
-      console.error(`Unexpected status error occurred during loading genders: ${res.status}`);
-    }
-  } catch (error) {
-    console.error("Unexpected server error occurred during loading genders: ", error);
-  } finally {
-    setLoadingGenders(false);
-  }
-};
-
 
   useEffect(() => {
-  if (user) {
-    setFirstName(user.first_name);
-    setMiddleName(user.middle_name ?? "");
-    setLastName(user.last_name);
-    setSuffixName(user.suffix_name ?? "");
-    setGender(user.gender?.gender_id?.toString() ?? "");
-    setBirthDate(user.birth_date);
-    setUsername(user.username);
-  } else {
-    console.error(
+    if (isOpen && user) {
+      setFirstName(user.first_name);
+      setMiddleName(user.middle_name ?? "");
+      setLastName(user.last_name);
+      setSuffixName(user.suffix_name ?? "");
+      setPositionId(user.position?.position_id?.toString() ?? "");
+      setBirthDate(user.birth_date?.split("T")[0] ?? user.birth_date);
+      setUsername(user.username);
+      PositionService.loadAllPositions()
+        .then((res) => setPositions(res.data.positions))
+        .catch(() => setPositions([]));
+    }
+  }, [isOpen, user]);
 
-    );
-  }
-}, [user]);
+  const handleUpdate = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    setLoading(true);
+    setErrors({});
+    try {
+      const res = await UserService.updateUser(user.user_id, {
+        first_name: firstName,
+        middle_name: middleName,
+        last_name: lastName,
+        suffix_name: suffixName,
+        position_id: positionId || null,
+        birth_date: birthDate,
+        username,
+      });
+      onUserUpdated(res.data.message);
+      refreshKey();
+      onClose();
+    } catch (error: unknown) {
+      const err = error as { response?: { status?: number; data?: { errors?: UserFieldErrors } } };
+      if (err.response?.status === 422) {
+        setErrors(err.response.data?.errors ?? {});
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  if (!user) return null;
 
   return (
-     <Modal isOpen={isOpen} onClose={onClose} showCloseButton>
-      <form onSubmit={handleUpdateUser} className="p-0">
-        <h1 className="text-2xl border-b border-gray-100 p-4 font-semibold mb-4">
-          Edit User Form
+    <Modal isOpen={isOpen} onClose={onClose} showCloseButton>
+      <form onSubmit={handleUpdate}>
+        <h1 className="text-2xl border-b border-coffee-cream p-4 font-semibold text-coffee-dark">
+          Edit User
         </h1>
-
-        <div className="grid grid-cols-2 gap-4 border-b border-gray-100 mb-4 px-4 pb-4">
-          {/* Left Column */}
-          <div className="col-span-2 md:col-span-1">
-            <div className="mb-4">
-              <FloatingLabelInput
-                label="First Name"
-                type="text"
-                name="first_name"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                required
-                autoFocus
-                errors={errors.first_name}
-              />
-            </div>
-            <div className="mb-4">
-              <FloatingLabelInput
-                label="Middle Name"
-                type="text"
-                name="middle_name"
-                value={middleName}
-                onChange={(e) => setMiddleName(e.target.value)}
-                errors={errors.middle_name}
-              />
-            </div>
-            <div className="mb-4">
-              <FloatingLabelInput
-                label="Last Name"
-                type="text"
-                name="last_name"
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
-                required
-                errors={errors.last_name}
-              />
-            </div>
-            <div className="mb-4">
-              <FloatingLabelInput
-                label="Suffix Name"
-                type="text"
-                name="suffix_name"
-                value={suffixName}
-                onChange={(e) => setSuffixName(e.target.value)}
-                errors={errors.suffix_name}
-              />
-            </div>
-          </div>
-
-          {/* Right Column */}
-          <div className="col-span-2 md:col-span-1">
-            <div className="mb-4">
-              <FloatingLabelInput
-                label="Birth Date"
-                type="date"
-                name="birth_date"
-                value={birthDate}
-                onChange={(e) => setBirthDate(e.target.value)}
-                required
-                errors={errors.birth_date}
-              />
-            </div>
-            <div className="mb-4">
-              <FloatingLabelSelect
-                label="Gender"
-                name="gender"
-                value={gender}
-                onChange={(e) => setGender(e.target.value)}
-                errors={errors.gender}
-              >
-                <option value="">Select Gender</option>
-                {genders.map((g: any) => (
-                  <option key={g.id} value={g.gender}>
-                    {g.gender}
-                  </option>
-                ))}
-              </FloatingLabelSelect>
-            </div>
-            <div className="mb-4">
-              <FloatingLabelInput
-                label="Username"
-                type="text"
-                name="username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                required
-                errors={errors.username}
-              />
-            </div>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-6">
+          <FloatingLabelInput label="First Name" value={firstName} onChange={(e) => setFirstName(e.target.value)} errors={errors.first_name} required />
+          <FloatingLabelInput label="Middle Name" value={middleName} onChange={(e) => setMiddleName(e.target.value)} errors={errors.middle_name} />
+          <FloatingLabelInput label="Last Name" value={lastName} onChange={(e) => setLastName(e.target.value)} errors={errors.last_name} required />
+          <FloatingLabelInput label="Suffix Name" value={suffixName} onChange={(e) => setSuffixName(e.target.value)} errors={errors.suffix_name} />
+          <FloatingLabelSelect label="Position" name="position_id" value={positionId} onChange={(e) => setPositionId(e.target.value)} errors={errors.position_id}>
+            <option value="">Select Position</option>
+            {positions.map((p) => (
+              <option key={p.position_id} value={p.position_id}>{p.position_name}</option>
+            ))}
+          </FloatingLabelSelect>
+          <FloatingLabelInput label="Birth Date" type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} errors={errors.birth_date} required />
+          <FloatingLabelInput label="Username" value={username} onChange={(e) => setUsername(e.target.value)} errors={errors.username} required />
         </div>
-
-        {/* Footer Actions */}
-        <div className="flex justify-end gap-2 p-4">
-          {!loadingUpdate && (
-            <CloseButton label="Close" onClose={onClose} />
-          )}
-          <SubmitButton
-            label="Update User"
-            loading={loadingUpdate}
-            loadingLabel="Updating User..."
-          />
+        <div className="flex justify-end gap-2 p-4 border-t border-coffee-cream">
+          <CloseButton label="Close" onClose={onClose} />
+          <SubmitButton loading={loading} title="Update User" loadingLabel="Updating..." />
         </div>
       </form>
     </Modal>
-    </>
   );
 };
-
-
-const handleLoadGenders = async () => {
-  try {
-    setLoadingGenders(true);
-    const res = await GenderService.loadGenders();
-
-    if (res.status === 200) {
-      setGenders(res.data.genders);
-    } else {
-      console.error(`Unexpected status error occurred during loading genders: ${res.status}`);
-    }
-  } catch (error) {
-    console.error("Unexpected server error occurred during loading genders: ", error);
-  } finally {
-    setLoadingGenders(false);
-  }
-};
-
-useEffect(() => {
-  if (isOpen) {
-    handleLoadGenders();
-  }
-}, [isOpen]);
 
 export default EditUserFormModal;

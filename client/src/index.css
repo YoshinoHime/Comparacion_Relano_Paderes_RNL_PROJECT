@@ -1,1 +1,94 @@
 @import "tailwindcss";
+
+@theme {
+  --color-coffee-primary: #6F4E37;
+  --color-coffee-dark: #4B2E2B;
+  --color-coffee-latte: #A67B5B;
+  --color-coffee-cream: #F8F5F0;
+  --color-coffee-bg: #FAF7F2;
+  --color-coffee-success: #22C55E;
+  --color-coffee-warning: #F59E0B;
+  --color-coffee-danger: #EF4444;
+  --color-coffee-text: #2C2C2C;
+  --color-coffee-muted: #6B7280;
+}
+
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background-color: var(--color-coffee-bg);
+  color: var(--color-coffee-text);
+}
+
+.card {
+  background: #FFFFFF;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgba(75, 46, 43, 0.08), 0 4px 12px rgba(75, 46, 43, 0.04);
+  padding: 1.5rem;
+}
+
+.btn-primary {
+  background-color: var(--color-coffee-primary);
+  color: white;
+  padding: 0.5rem 1.25rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.btn-primary:hover {
+  background-color: var(--color-coffee-dark);
+}
+
+.btn-danger {
+  background-color: var(--color-coffee-danger);
+  color: white;
+  padding: 0.5rem 1.25rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+}
+
+.btn-success {
+  background-color: var(--color-coffee-success);
+  color: white;
+  padding: 0.5rem 1.25rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+}
+
+.input-field {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid #E5E0DA;
+  border-radius: 0.5rem;
+  background: white;
+  color: var(--color-coffee-text);
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: var(--color-coffee-primary);
+  box-shadow: 0 0 0 3px rgba(111, 78, 55, 0.15);
+}
+
+.table-header {
+  background-color: var(--color-coffee-dark);
+  color: white;
+}
+
+.status-active {
+  background-color: #DCFCE7;
+  color: #166534;
+  padding: 0.125rem 0.625rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.status-inactive {
+  background-color: #FEF3C7;
+  color: #92400E;
+  padding: 0.125rem 0.625rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}

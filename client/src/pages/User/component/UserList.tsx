@@ -3,18 +3,17 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableHead, 
   TableHeader,
   TableRow,
-} from "../../../components/Table";
-import UserService from "../../../services/UserService";
+} from "../../../components/Table/index";
+import UserService from "../../../service/UserService";
 import Spinner from "../../../components/Spinner/Spinner";
-import type { UserColumns } from "../../../interfaces/UserInterface";
+import type { UserColumns } from "../../../Interface/UserInterface";
 
 interface UserListProps {
   onAddUser: () => void;
   onEditUser: (user: UserColumns) => void;
-  onDeleteUser: (user: UserColumns) => void; 
+  onDeleteUser: (user: UserColumns) => void;
   refreshKey: boolean;
 }
 
@@ -22,118 +21,93 @@ const UserList: FC<UserListProps> = ({ onAddUser, onEditUser, onDeleteUser, refr
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [users, setUsers] = useState<UserColumns[]>([]);
 
-  const handleLoadUsers = async () => {
-    try {
-      setLoadingUsers(true);
-      const res = await UserService.loadUsers();
-      if (res.status === 200) {
-        setUsers(res.data.users);
-      } else {
-        console.error("Unexpected status error occurred during loading users:", res.status);
-      }
-    } catch (error) {
-      console.error("Error loading users:", error);
-    } finally {
-      setLoadingUsers(false);
-    }
-  };
-
   useEffect(() => {
-    handleLoadUsers();
+    const load = async () => {
+      setLoadingUsers(true);
+      try {
+        const res = await UserService.loadUsers();
+        setUsers(res.data.users);
+      } catch {
+        setUsers([]);
+      } finally {
+        setLoadingUsers(false);
+      }
+    };
+    load();
   }, [refreshKey]);
 
-  if (loadingUsers) return <Spinner />;
+  const formatName = (user: UserColumns) => {
+    let name = `${user.last_name}, ${user.first_name}`;
+    if (user.middle_name) name += ` ${user.middle_name.charAt(0)}.`;
+    if (user.suffix_name) name += ` ${user.suffix_name}`;
+    return name;
+  };
 
-const UserList = () => {
- 
-  const users = [
-    {
-      user_id: 1,
-      first_name: "John",
-      middle_name: "",
-      last_name: "Doe",
-      suffix_name: "",
-      gender: "Male",
-      address: "Roxas City",
-    },
-    {
-      user_id: 2,
-      first_name: "Justin",
-      middle_name: "",
-      last_name: "Compalacion",
-      suffix_name: "",
-      gender: "Male",
-      address: "Roxas City",
-    },
-    {
-      user_id: 3,
-      first_name: "Jyrus",
-      middle_name: "",
-      last_name: "Joven",
-      suffix_name: "",
-      gender: "Male",
-      address: "Roxas City",
-    },
-  ];
+  if (loadingUsers) {
+    return (
+      <div className="flex justify-center py-8">
+        <Spinner />
+      </div>
+    );
+  }
 
   return (
-    <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
-    
-      <div className="border-b border-gray-100 p-4 flex justify-end">
-        <button
-          type="button"
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg shadow transition cursor-pointer"
-        >
+    <div className="card">
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="text-lg font-semibold text-coffee-dark">Users</h2>
+        <button type="button" onClick={onAddUser} className="btn-primary">
           Add User
         </button>
       </div>
-
-      <div className="max-h-[calc(100vh-200px)] max-w-full overflow-x-auto">
-        <Table>
-          <TableHeader className="sticky top-0 border-b border-gray-200 bg-blue-600 text-xs text-white">
-            <TableRow>
-              <TableCell isHeader className="px-5 py-3 text-center font-medium">No.</TableCell>
-              <TableCell isHeader className="px-5 py-3 text-start font-medium">First Name</TableCell>
-              <TableCell isHeader className="px-5 py-3 text-start font-medium">Middle Name</TableCell>
-              <TableCell isHeader className="px-5 py-3 text-start font-medium">Last Name</TableCell>
-              <TableCell isHeader className="px-5 py-3 text-start font-medium">Suffix</TableCell>
-              <TableCell isHeader className="px-5 py-3 text-start font-medium">Gender</TableCell>
-              <TableCell isHeader className="px-5 py-3 text-start font-medium">Address</TableCell>
-              <TableCell isHeader className="px-5 py-3 text-center font-medium">Action</TableCell>
+      <div className="overflow-x-auto rounded-lg border border-coffee-cream">
+        <Table className="w-full text-sm">
+          <TableHeader>
+            <TableRow className="table-header">
+              <TableCell isHeader className="px-4 py-3 text-left">Name</TableCell>
+              <TableCell isHeader className="px-4 py-3 text-left">Position</TableCell>
+              <TableCell isHeader className="px-4 py-3 text-left">Username</TableCell>
+              <TableCell isHeader className="px-4 py-3 text-center">Actions</TableCell>
             </TableRow>
           </TableHeader>
-          <TableBody className="divide-y divide-gray-100 text-sm text-gray-500">
-            {users.map((user) => (
-              <TableRow className="hover:bg-gray-100" key={user.user_id}>
-  <TableCell className="px-4 py-3 text-start">
-  {handleUserFullNameFormat(user)}
-</TableCell>
-<TableCell className="px-4 py-3 text-start">
-  {user.gender.gender}
-</TableCell>
-<TableCell className="px-4 py-3 text-start">
-  {user.birth_date}
-</TableCell>
-<TableCell className="px-4 py-3 text-start">
-  {user.age}
-</TableCell>
-<TableCell className="px-4 py-3 text-center">
-  <div className="flex gap-4">
-    <button
-      type="button"
-      className="text-green-600 font-medium cursor-pointer hover:underline"
-      onClick={() => onEditUser(user)} 
-    >
-      Edit
-    </button>
-    <button
-      type="button"
-      className="text-red-600 font-medium cursor-pointer hover:underline"
-      onClick={() => onDeleteUser(user)} 
-    >
-      Delete
-    </button>
-  </div>
-</TableCell>
+          <TableBody>
+            {users.length === 0 ? (
+              <TableRow>
+                <TableCell className="px-4 py-6 text-center text-coffee-muted">
+                  No users found.
+                </TableCell>
+              </TableRow>
+            ) : (
+              users.map((user) => (
+                <TableRow key={user.user_id} className="border-b border-coffee-cream hover:bg-coffee-cream/30">
+                  <TableCell className="px-4 py-3">{formatName(user)}</TableCell>
+                  <TableCell className="px-4 py-3 text-coffee-muted">
+                    {user.position?.position_name ?? "—"}
+                  </TableCell>
+                  <TableCell className="px-4 py-3">{user.username}</TableCell>
+                  <TableCell className="px-4 py-3 text-center">
+                    <button
+                      type="button"
+                      className="text-coffee-primary hover:underline mr-3"
+                      onClick={() => onEditUser(user)}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      className="text-coffee-danger hover:underline"
+                      onClick={() => onDeleteUser(user)}
+                    >
+                      Delete
+                    </button>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  );
+};
 
 export default UserList;

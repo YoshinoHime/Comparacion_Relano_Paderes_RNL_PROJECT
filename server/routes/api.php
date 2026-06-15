@@ -1,9 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\Api\GenderController;
+use App\Http\Controllers\Api\PositionController;
 use App\Http\Controllers\Api\UserController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::controller(AuthController::class)->prefix('/auth')->group(function () {
@@ -14,14 +13,21 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::controller(AuthController::class)->prefix('/auth')->group(function () {
         Route::get('/me', 'me');
         Route::post('/logout', 'logout');
+        Route::put('/profile', 'updateProfile');
+        Route::put('/change-password', 'changePassword');
+        Route::post('/profile-picture', 'updateProfilePicture');
     });
 
-    Route::controller(GenderController::class)->prefix('/gender')->group(function () {
-        Route::get('/loadGenders', 'loadGenders');
-        Route::get('/getGender/{gender_id}', 'getGender');
-        Route::post('/storeGender', 'storeGender');
-        Route::put('/updateGender/{gender_id}', 'updateGender');
-        Route::delete('/destroyGender/{gender_id}', 'destroyGender');
+    Route::controller(PositionController::class)->prefix('/position')->group(function () {
+        Route::get('/dashboardStats', 'dashboardStats');
+        Route::get('/loadPositions', 'loadPositions');
+        Route::get('/loadTrashedPositions', 'loadTrashedPositions');
+        Route::get('/loadAllPositions', 'loadAllPositions');
+        Route::get('/getPosition/{position_id}', 'getPosition');
+        Route::post('/storePosition', 'storePosition');
+        Route::put('/updatePosition/{position_id}', 'updatePosition');
+        Route::delete('/destroyPosition/{position_id}', 'destroyPosition');
+        Route::post('/restorePosition/{position_id}', 'restorePosition');
     });
 
     Route::controller(UserController::class)->prefix('/user')->group(function () {

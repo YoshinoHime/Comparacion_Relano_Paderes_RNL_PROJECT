@@ -1,64 +1,59 @@
 import type { ChangeEvent, FC } from "react";
 
-interface FloatingLabelInputProps{
+interface FloatingLabelInputProps {
   label: string;
-  type: "text" | "date" | "password";
-  name: string;
-  value?: string | any
-  onChange?: (e: ChangeEvent<HTMLInputElement>) => void
-  newLabelClassName?: string;
-  labelClassName?: string ;
-  newInputClassName?: string;
-  inputClassName?: string;
+  type?: "text" | "date" | "password" | "email" | "number";
+  name?: string;
+  value?: string;
+  onChange?: (e: ChangeEvent<HTMLInputElement>) => void;
   required?: boolean;
   autoFocus?: boolean;
   disabled?: boolean;
   readonly?: boolean;
   errors?: string[];
-};
+  error?: string;
+}
 
-const FloatingLabelInput: FC<FloatingLabelInputProps> = ({label, type, name, value, onChange, newLabelClassName, labelClassName, newInputClassName, inputClassName, required, autoFocus, disabled, readonly, errors}) => {
+const FloatingLabelInput: FC<FloatingLabelInputProps> = ({
+  label,
+  type = "text",
+  name = label.toLowerCase().replace(/\s+/g, "_"),
+  value,
+  onChange,
+  required,
+  autoFocus,
+  disabled,
+  readonly,
+  errors,
+  error,
+}) => {
+  const errorMsg = error || (errors && errors[0]);
+
   return (
-    <>
-      <div className="relative">
-        <input 
-          type={type} 
-          id={name}
-          name={name}
-          value={value}
-          onChange={onChange}
-          className={`${
-            newInputClassName ? newInputClassName : `block px-2.5 pb-2.5 pt-4 w-full text-sm text-gray-900 bg-transparent rounded-lg border border-gray-300 appearance-none
-              focus:outline-none focus:ring-0 focus:border-blue-600 peer ${inputClassName}`
-          }`}
-          placeholder=" " 
-          required={required}
-          autoFocus={autoFocus}
-          disabled={disabled}
-          readOnly={readonly}
-        />
-
-        <label 
-          htmlFor={name}
-          className={`${
-            newLabelClassName ? newLabelClassName : `absolute text-sm text-gray-500 duration-300 transform -translate-y-4 scale-75 top-2 z-10 origin-[0] bg-white px-2
-              peer-focus:px-2 peer-focus:text-blue-600 peer-focus: peer-placeholder-shown:scale-100 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2
-              peer-focus:top-2 peer-focus:scale-75 peer-focus:-translate-y-4 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto 
-              start-1 ${labelClassName}`
-          }`}
-        >
-          {label}
-          {required && (
-          <span className="text-red-600 ml-1">*</span>
-          )}
-        </label>
-        {errors && errors.length > 0 && (
-          <span className="text-red-600">{errors[0]}</span>
-        )}
-      </div>
-    </>
+    <div className="relative mb-1">
+      <input
+        type={type}
+        id={name}
+        name={name}
+        value={value}
+        onChange={onChange}
+        className="input-field block pt-5 pb-2 peer"
+        placeholder=" "
+        required={required}
+        autoFocus={autoFocus}
+        disabled={disabled}
+        readOnly={readonly}
+      />
+      <label
+        htmlFor={name}
+        className="absolute text-sm text-coffee-muted duration-300 transform -translate-y-3 scale-75 top-3 z-10 origin-[0] bg-white px-2 start-2 peer-focus:text-coffee-primary peer-placeholder-shown:scale-100 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-focus:top-3 peer-focus:scale-75 peer-focus:-translate-y-3"
+      >
+        {label}
+        {required && <span className="text-coffee-danger ml-1">*</span>}
+      </label>
+      {errorMsg && <p className="text-coffee-danger text-xs mt-1">{errorMsg}</p>}
+    </div>
   );
 };
 
-export default FloatingLabelInput
-
+export default FloatingLabelInput;

@@ -1,5 +1,5 @@
 import { useRef, useEffect, useCallback, type FC, type ReactNode } from "react";
-import ModalCloseButton from "./ModalCloseButton"; 
+import ModalCloseButton from "../Button/ModalCloseButton"; 
 
 interface ModalProps {
   isOpen: boolean;

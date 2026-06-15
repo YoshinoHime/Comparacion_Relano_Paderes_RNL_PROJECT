@@ -1,26 +1,31 @@
 import type { FC } from "react";
 
 interface SubmitButtonProps {
-  label: string;
-  newClassName?: string;
+  label?: string;
+  title?: string;
+  loading?: boolean;
+  loadingLabel?: string;
   className?: string;
+  disabled?: boolean;
 }
 
 const SubmitButton: FC<SubmitButtonProps> = ({
   label,
-  newClassName,
-  className,
+  title,
+  loading = false,
+  loadingLabel = "Loading...",
+  className = "",
+  disabled = false,
 }) => {
+  const text = title || label || "Submit";
+
   return (
     <button
       type="submit"
-      className={
-        newClassName
-          ? newClassName
-          : `px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg shadow-lg ${className}`
-      }
+      disabled={loading || disabled}
+      className={`btn-primary disabled:opacity-60 disabled:cursor-not-allowed ${className}`}
     >
-      {label}
+      {loading ? loadingLabel : text}
     </button>
   );
 };

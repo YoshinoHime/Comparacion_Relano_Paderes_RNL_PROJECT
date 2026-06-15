@@ -1,18 +1,20 @@
-import { 
-    useState, 
-    useEffect, 
-    createContext, 
-    type FC, 
-    type ReactNode 
-}   from "react";
-import type { UserDetails } from "../interfaces/AuthInterface";
-import AuthService from "../services/AuthService";
+import {
+  useState,
+  useEffect,
+  createContext,
+  useContext,
+  type FC,
+  type ReactNode,
+} from "react";
+import type { UserDetails } from "../Interface/AuthInterface";
+import AuthService from "../service/AuthService";
 
 interface AuthContextType {
   user: UserDetails | null;
   loading: boolean;
   login: (username: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  setUser: (user: UserDetails | null) => void;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -22,82 +24,42 @@ export const AuthProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   const login = async (username: string, password: string) => {
-    try {
-      const res = await AuthService.login({ username, password });
-      
-      if (res.status === 200) {
-        localStorage.setItem("token", res.data.token);
-        setUser(res.data.user); 
-      } else {
-        console.error(
-            "Unexpected status error occurred during logging user in:", 
-            res.status);
-      }
-    } catch (error) {
-      console.error(
-        "Unexpected status error occurred during logging user in: ",
-      error;
-        );
-        throw error; 
+    const res = await AuthService.login({ username, password });
+    if (res.status === 200) {
+      localStorage.setItem("token", res.data.token);
+      setUser(res.data.user);
     }
   };
 
   const logout = async () => {
     try {
-      const res = await AuthService.logout();
-      
-      if (res.status === 200) {
-        localStorage.removeItem("token");
-        setUser(null);
-      } else {
-        console.error(
-          "Unexpected status error occurred during logging user out: ",
-          res.status
-        );
-      }
-    } catch (error) {
-      console.error(
-        "Unexpected status error occurred during logging user out: ",
-        error
-      );
-      throw error;
+      await AuthService.logout();
+    } finally {
+      localStorage.removeItem("token");
+      setUser(null);
     }
   };
 
   const checkAuth = async () => {
-    setLoading(True);
-    
-    
-    
+    setLoading(true);
     const token = localStorage.getItem("token");
-    
-    if (!token) {
+    if (token) {
       try {
-      const res = await AuthService.me();
-
-    if (res.status === 200) {
-        setUser(res.data);
-      } else {
+        const res = await AuthService.me();
+        if (res.status === 200) {
+          setUser(res.data);
+        } else {
+          localStorage.removeItem("token");
+          setUser(null);
+        }
+      } catch {
         localStorage.removeItem("token");
         setUser(null);
-      
-        console.error(
-          "Unexpected status error occurred during auth check: ",
-          res.status
-        );
-      }
-    } catch (error) {
-      localStorage.removeItem("token");
-      setUser(null);
-      
-      console.error(
-          "Unexpected server error occured during checking authentication: ",
-          error
-        );
       }
     } else {
       setUser(null);
     }
+    setLoading(false);
   };
 
   useEffect(() => {
@@ -105,8 +67,16 @@ export const AuthProvider: FC<{ children: ReactNode }> = ({ children }) => {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, setUser }}>
       {children}
     </AuthContext.Provider>
   );
+};
+
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error("useAuth must be used within an AuthProvider");
+  }
+  return context;
 };
